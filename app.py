@@ -84,6 +84,7 @@ if not candidatas:
 base = df[(df["mes"] >= ini) & (df["mes"] <= fin)]
 seleccion = seleccionar_modelo(base, y, candidatas)
 
+zona_informe = st.container()  # el botón del informe se llena después del análisis, pero se muestra arriba
 tab1, tab2, tab3, tab4, tab5 = st.tabs(
     ["Modelo de línea base", "EnPI", "CUSUM", "Desviaciones", "Datos y exportación"])
 
@@ -111,7 +112,7 @@ if incert is not None:
     informe = generar_informe(res, out, val, incert, meta, meta_pct / 100, perdidas, precio,
                               titulo="Planta de demostración (datos sintéticos)" if not archivo
                               else f"Datos de {archivo.name}", sinteticos=not archivo)
-    st.download_button("📄 Descargar informe de una página", informe.encode("utf-8"),
+    zona_informe.download_button("📄 Descargar informe de una página", informe.encode("utf-8"),
                        "informe_desempeno_energetico.html", "text/html", type="primary",
                        help="HTML autocontenido; ábrelo y usa Imprimir → Guardar como PDF.")
 

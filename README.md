@@ -1,6 +1,6 @@
 # Línea base energética ISO 50001 con CUSUM
 
-[![Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://linea-base-iso50001.streamlit.app)
+[![Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://linea-base-iso50001.streamlit.app) [![CI](https://github.com/vmunozicq/linea-base-iso50001/actions/workflows/ci.yml/badge.svg)](https://github.com/vmunozicq/linea-base-iso50001/actions/workflows/ci.yml)
 
 **App en línea: https://linea-base-iso50001.streamlit.app** (si está dormida, pulsa el botón para despertarla; tarda unos 30 s).
 

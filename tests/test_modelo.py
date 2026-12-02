@@ -10,8 +10,8 @@ sys.path.insert(0, str(RAIZ / "src"))
 sys.path.insert(0, str(RAIZ / "scripts"))
 
 import generar_datos_sinteticos as gen  # noqa: E402
-from lb50001 import (analizar, ajustar_linea_base, cusum, cusum_tabular,  # noqa: E402
-                     seleccionar_modelo, validar_modelo)
+
+from lb50001 import ajustar_linea_base, analizar, cusum, cusum_tabular, seleccionar_modelo, validar_modelo  # noqa: E402
 
 VARS = ["produccion_t", "gdr_base18", "gdc_base15"]
 

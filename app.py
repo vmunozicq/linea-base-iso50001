@@ -15,10 +15,10 @@ from lb50001 import analizar, seleccionar_modelo, validar_modelo  # noqa: E402
 
 DATOS_DEMO = Path(__file__).parent / "data" / "planta_sintetica.csv"
 PLANTILLA = Path(__file__).parent / "data" / "plantilla_entrada.csv"
-# Precio Medio de Mercado del SEN (CNE, publicación 07-oct-2026, ventana abr–jul 2026).
+# Precio Medio de Mercado del SEN (CNE, publicación 06-nov-2026, ventana may–ago 2026).
 # Es precio de energía mayorista: no incluye potencia, transmisión ni distribución,
 # así que el costo valorizado es un mínimo conservador (supuesto E-01 en MODELO.md).
-PRECIO_REF_CLP_KWH = 96.77
+PRECIO_REF_CLP_KWH = 99.52
 
 st.set_page_config(page_title="Línea base ISO 50001", layout="wide")
 st.title("Línea base energética y CUSUM (ISO 50001 / ISO 50006)")
@@ -57,7 +57,7 @@ with st.sidebar:
 
     st.header("4. Valorización")
     precio = st.number_input("Precio de la energía (CLP/kWh)", 0.0, 1000.0, PRECIO_REF_CLP_KWH, 1.0,
-                             help="Por defecto: Precio Medio de Mercado SEN, CNE (oct-2026). Solo energía; "
+                             help="Por defecto: Precio Medio de Mercado SEN, CNE (nov-2026). Solo energía; "
                              "una tarifa industrial real es mayor, así que el valor resultante es conservador.")
 
 if not candidatas:

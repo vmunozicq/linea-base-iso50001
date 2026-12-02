@@ -49,7 +49,7 @@ Como los datos son sintéticos, se sabe qué debía encontrar el modelo:
 | Ahorro 2023–2024 | Estimado 173 MWh vs verdadero 161 MWh |
 | Mejora sembrada (VDF en chillers, desde 2023-07) | Detectada en 2023-09 |
 | Fuga de aire comprimido (2024-05 a 07) | Detectada en 2024-05, sin falsas alarmas previas, aunque ese mes quedó dentro del intervalo de predicción |
-| Costo estimado de la fuga | 30 MWh ≈ 2,9 millones CLP (verdadero: 42 MWh) |
+| Costo estimado de la fuga | 30 MWh ≈ 3,0 millones CLP (verdadero: 42 MWh) |
 
 ![Desviaciones y costo de la fuga](docs/app_desviaciones.png)
 

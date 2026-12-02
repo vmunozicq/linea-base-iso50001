@@ -10,8 +10,8 @@
 
 ## Precio y regulación
 - Comisión Nacional de Energía, "Precio Medio de Mercado Sistema Eléctrico Nacional", publicación del
-  07-10-2026 (ventana abril–julio 2026): PMM SEN 96,772 $/kWh.
-  https://www.cne.cl/wp-content/uploads/2026/10/Precio_Medio_de_Mercado-1.pdf — consultado el 2026-11-25.
+  06-11-2026 (ventana mayo–agosto 2026): PMM SEN 99,524 $/kWh.
+  https://www.cne.cl/wp-content/uploads/2026/11/Precio_Medio_de_Mercado-1.pdf — consultado el 2026-12-02.
 - Ley 21.305 sobre Eficiencia Energética, art. 2°. https://www.bcn.cl/leychile/navegar?idNorma=1155887
 
 ## Normas y método (no se reproduce texto de normas)

@@ -92,13 +92,13 @@ CV(RMSE) = √(Σe²/(n−p−1)) / Ē  NMBE = Σe / ((n−p−1)·Ē)
 
 ### 3.5 Valorización en pesos
 
-- **E-01** Precio por defecto: 96,77 CLP/kWh, el Precio Medio de Mercado del SEN publicado por la CNE
-  el 7 de octubre de 2026 (ventana abril–julio 2026). Es un precio de energía mayorista: no incluye
+- **E-01** Precio por defecto: 99,52 CLP/kWh, el Precio Medio de Mercado del SEN publicado por la CNE
+  el 6 de noviembre de 2026 (ventana mayo–agosto 2026). Es un precio de energía mayorista: no incluye
   potencia, transmisión ni distribución, así que los montos en CLP son un **mínimo conservador**.
   El usuario puede cambiarlo en la app.
 - **E-02** Costo de una pérdida detectada: exceso de la diferencia (real − esperado) sobre su nivel medio
   de los 6 meses previos a la alarma C⁺, sumado desde la alarma hasta la siguiente alarma de mejora.
-  En la demo da 30,2 MWh (≈ 2,9 millones CLP) frente a 42 MWh verdaderos: el ruido de junio de 2024
+  En la demo da 30,2 MWh (≈ 3,0 millones CLP) frente a 42 MWh verdaderos: el ruido de junio de 2024
   (−10 MWh) oculta parte de la fuga. Es una estimación, no una medición.
 
 ## 4. Validación (contra la "verdad" del generador)
@@ -130,7 +130,7 @@ Como los datos son sintéticos, sabemos qué debía encontrar el modelo. Todo es
   conocido del recentrado; se podría usar la media de los meses posteriores a la alarma.
 - **H-5** La fuga no aparece como mes anómalo: en mayo de 2024 el consumo real quedó *dentro* del
   intervalo de predicción, porque el ahorro de los variadores la compensaba. Solo el CUSUM recentrado
-  la detecta. Valorizada a precio de energía mayorista, costó al menos ≈ 2,9 millones CLP.
+  la detecta. Valorizada a precio de energía mayorista, costó al menos ≈ 3,0 millones CLP.
 - **H-4** Falta la incertidumbre del ahorro (ASHRAE G14, ec. 4-6 / IPMVP). Trabajo futuro.
 
 ## 5. Contexto en Chile: Ley 21.305

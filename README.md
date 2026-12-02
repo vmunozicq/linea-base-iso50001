@@ -55,6 +55,7 @@ Como los datos son sintéticos, se sabe qué debía encontrar el modelo:
 | Ahorro con incertidumbre (68 %, ASHRAE G14) | 173 ± 29 MWh; el verdadero (161 MWh) cae dentro |
 | Meta de 5 % desde 2023-07 | 89 % de avance: la fuga impidió cumplirla |
 | Costo estimado de la fuga | 30 MWh ≈ 3,0 millones CLP (verdadero: 42 MWh) |
+| Verificación cruzada con [VERIFI](https://verifi.ornl.gov) (ORNL/DOE) | Mismos coeficientes y R² con modelos de 12 meses (detalle en MODELO.md §4) |
 
 ![Desviaciones y costo de la fuga](docs/app_desviaciones.png)
 

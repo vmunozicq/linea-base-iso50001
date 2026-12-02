@@ -26,3 +26,6 @@
 - MINVU, Manual de Aplicación Reglamentación Térmica, OGUC art. 4.1.10.
 - ASHRAE Handbook—Fundamentals (grados día base 65 °F ≈ 18,3 °C).
 - Montgomery, D. C., *Introduction to Statistical Quality Control*, Wiley (capítulo de CUSUM).
+
+## Verificación cruzada
+- Oak Ridge National Laboratory, VERIFI v0.16.4-beta (sucesor del EnPI Tool del DOE de EE. UU.). https://verifi.ornl.gov. Consultado el 2-dic-2026.

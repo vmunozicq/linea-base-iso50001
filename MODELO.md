@@ -145,6 +145,25 @@ Como los datos son sintéticos, sabemos qué debía encontrar el modelo. Todo es
 | Detección de la fuga (2024-05 a 07) | Alarma C⁺ en 2024-05 (mismo mes) |
 | Falsas alarmas de aumento antes de la fuga | Ninguna |
 
+### Verificación cruzada con VERIFI (ORNL / DOE de EE. UU.)
+
+El 2-dic-2026 se cargaron los mismos datos (`data/planta_sintetica.csv`) en
+[VERIFI](https://verifi.ornl.gov) v0.16.4-beta, la herramienta gratuita de ORNL que reemplazó al EnPI Tool
+del DOE. VERIFI solo ajusta modelos con 12 meses (un "año modelo"), así que se comparó año por año con
+statsmodels:
+
+| Año modelo | VERIFI | Esta app (statsmodels) |
+|---|---|---|
+| 2021 | 62 400 + 133·P + 437·GDR + 126·GDC; R² 0,943 | 62 430 + 133,0·P + 437,4·GDR + 125,5·GDC; R² 0,943 |
+| 2022 | 68 600 + 131·P + 356·GDR + 135·GDC; R² 0,975 | 68 586 + 130,7·P + 355,7·GDR + 134,9·GDC; R² 0,975 |
+
+Los coeficientes y el R² coinciden hasta el redondeo que muestra VERIFI. El ahorro no se compara uno a uno
+porque los métodos son distintos: VERIFI (metodología Better Plants) informa la mejora contra un año base
+(2021) usando un modelo de 12 meses, y da 3,49 % en 2024. Esta app sigue ISO 50047 / IPMVP opción C con
+24 meses de base, y da 4,5 % en 2024. Con el modelo de 2022 y la misma fórmula de VERIFI
+(base ajustada = consumo 2021 + modelo del año − modelo 2021), esta app obtiene 3,58 %. La diferencia de
+0,1 pp no está explicada; puede venir de cómo VERIFI ajusta la base mes a mes. **[VERIFICAR]**
+
 ### Hallazgos para discutir
 
 - **H-1** Con la semilla publicada, la constante estimada (61 500 kWh) y el kWh/t (135,9) quedan

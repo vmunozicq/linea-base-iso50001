@@ -166,10 +166,12 @@ def generar_informe(res: ResultadoLB, out: pd.DataFrame, validacion: pd.DataFram
 <div><h2>Pérdidas detectadas (CUSUM tabular)</h2>{perd_html}
 <h2>Incertidumbre del ahorro</h2>
 <p>ASHRAE G14: ± {_num(incert['u_ashrae'] / 1000, 1)} MWh ·
- Regresión: ± {_num(incert['u_regresion'] / 1000, 1)} MWh
+ Regresión (IPMVP): ± {_num(incert['u_regresion'] / 1000, 1)} MWh
  ({conf} % de confianza). Incertidumbre relativa {incert['relativa_ashrae']:.0%} del ahorro
  (ASHRAE G14 pide &lt; 50 % a 68 %).</p></div>
 </div>
-<footer>Método: regresión lineal múltiple (MCO), EnPI normalizado real/esperado, CUSUM tabular de Page con
-recentrado. Supuestos y limitaciones en MODELO.md del repositorio. Para PDF: imprimir desde el navegador.</footer>
+<footer>Ahorro determinado según ISO 50047 / IPMVP opción C (línea base por regresión lineal múltiple),
+con criterios estadísticos e incertidumbre de ASHRAE Guideline 14. EnPI normalizado real/esperado (ISO 50006),
+CUSUM tabular de Page con recentrado.
+Supuestos y limitaciones en MODELO.md del repositorio. Para PDF: imprimir desde el navegador.</footer>
 </body></html>"""

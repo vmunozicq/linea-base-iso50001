@@ -153,9 +153,11 @@ with tab2:
     if incert is not None:
         ahorro = incert["ahorro"]
         c1, c2, c3, c4 = st.columns(4)
-        c1.metric("Ahorro acumulado (kWh)", f"{ahorro:,.0f}", help="Σ(esperado − real)")
+        c1.metric("Ahorro acumulado (kWh)", f"{ahorro:,.0f}",
+                  help="Σ(esperado − real): ahorro determinado según ISO 50047 / IPMVP opción C.")
         c2.metric(f"Incertidumbre ({incert['confianza']:.0%})", f"± {incert['u_ashrae']:,.0f}",
-                  help="ASHRAE Guideline 14 para datos mensuales. Propagación exacta de la regresión: "
+                  help="Fórmula de ASHRAE Guideline 14 para datos mensuales. Incertidumbre de la regresión "
+                  "(enfoque IPMVP): "
                   f"± {incert['u_regresion']:,.0f} kWh.")
         c3.metric("Ahorro valorizado (CLP)", f"$ {ahorro * precio:,.0f}".replace(",", "."))
         c4.metric("Ahorro relativo", f"{incert['fraccion']:.1%}")

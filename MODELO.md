@@ -72,6 +72,11 @@ CV(RMSE) = √(Σe²/(n−p−1)) / Ē  NMBE = Σe / ((n−p−1)·Ē)
 
 ### 3.3 EnPI y ahorro
 
+Marco de cada pieza: la **línea base y el EnPI** siguen ISO 50006; el **ahorro** se determina según
+ISO 50047 / IPMVP opción C (instalación completa, ajuste rutinario por variables relevantes); los
+**criterios estadísticos y la incertidumbre** vienen de ASHRAE Guideline 14. **[VERIFICAR]**: esta
+correspondencia viene de conocimiento general; no se leyeron los textos de ISO 50047 ni de IPMVP.
+
 - EnPI de cociente: kWh/t (solo informativo).
 - EnPI normalizado: E_real / E_esperado (1 = igual a la línea base; < 1 = mejor desempeño).
 - Ahorro mensual = E_esperado − E_real; ahorro acumulado del periodo de reporte.
@@ -109,7 +114,7 @@ CV(RMSE) = √(Σe²/(n−p−1)) / Ē  NMBE = Σe / ((n−p−1)·Ē)
   No pude leer el texto original de la guía: la forma de la raíz está confirmada por la derivación
   (varianza de la suma de m predicciones) y por fuentes secundarias. Verificarla contra ASHRAE G14
   antes de citarla en una entrevista. El factor 1,26 es la corrección empírica para datos mensuales.
-- **I-02** Propagación exacta de la regresión: Var(ahorro) = (Σx)ᵀ·Cov(b)·(Σx) + m·σ². Supone errores
+- **I-02** Propagación exacta de la regresión (es el enfoque de incertidumbre de IPMVP): Var(ahorro) = (Σx)ᵀ·Cov(b)·(Σx) + m·σ². Supone errores
   independientes; con autocorrelación la incertidumbre real sería mayor.
 - Criterio ASHRAE G14: la incertidumbre debe ser menor al 50 % del ahorro a 68 % de confianza.
   En la demo: 173,2 ± 29,0 MWh a 68 % (17 %), ± 49,0 MWh a 90 %. El ahorro verdadero (160,7 MWh) cae dentro.
@@ -181,4 +186,5 @@ El método es el mismo que usaría un CCGE; la escala no.
 - [ ] H-1 a H-5: redacción de los hallazgos en tus palabras.
 - [ ] E-01, E-02: precio de referencia y método de costo de la fuga.
 - [ ] I-01: verificar la fórmula de incertidumbre contra el texto de ASHRAE G14.
+- [ ] §3.3: confirmar la cita ISO 50047 / IPMVP opción C.
 - [ ] M-12: meta por defecto (5 % desde 2023-07).

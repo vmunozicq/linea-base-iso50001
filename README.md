@@ -60,6 +60,9 @@ Como los datos son sintéticos, se sabe qué debía encontrar el modelo:
 
 ![Informe de una página](docs/informe_ejemplo.png)
 
+**Método:** ahorro determinado según ISO 50047 / IPMVP opción C (instalación completa), con criterios
+estadísticos e incertidumbre de ASHRAE Guideline 14; EnPI y línea base según ISO 50006.
+
 Detalle, supuestos y limitaciones en [MODELO.md](MODELO.md).
 
 ## Uso

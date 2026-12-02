@@ -23,10 +23,13 @@ normalizado** y detecta **cambios de desempeño** con CUSUM.
 3. **EnPI**: normalizado (real/esperado) y de cociente simple (kWh/t), para mostrar por qué el segundo engaña.
 4. **CUSUM** de diferencias y **CUSUM tabular de Page** con recentrado tras cada alarma.
 5. **Desviaciones**: meses fuera del intervalo de predicción 95 % y alarmas del CUSUM.
-6. **Valoriza en pesos** el ahorro y las pérdidas detectadas (precio editable; por defecto, el Precio
+6. **Incertidumbre del ahorro** (ASHRAE Guideline 14) y **metas de ahorro** con avance mensual, como las
+   que exige un sistema de gestión de energía.
+7. **Informe de una página** descargable (HTML que se imprime a PDF), listo para presentar a gerencia.
+8. **Valoriza en pesos** el ahorro y las pérdidas detectadas (precio editable; por defecto, el Precio
    Medio de Mercado de la CNE, que es un mínimo conservador).
-7. **Exporta a Excel** resultados, selección de modelo, validación y coeficientes.
-8. Acepta un **CSV propio**: descarga la plantilla desde la barra lateral, reemplaza las filas con los
+9. **Exporta a Excel** resultados, selección de modelo, validación y coeficientes.
+10. Acepta un **CSV propio**: descarga la plantilla desde la barra lateral, reemplaza las filas con los
    datos de tu planta (mínimo 12 meses de periodo base) y súbela.
 
 ## Por qué importa en Chile
@@ -49,9 +52,13 @@ Como los datos son sintéticos, se sabe qué debía encontrar el modelo:
 | Ahorro 2023–2024 | Estimado 173 MWh vs verdadero 161 MWh |
 | Mejora sembrada (VDF en chillers, desde 2023-07) | Detectada en 2023-09 |
 | Fuga de aire comprimido (2024-05 a 07) | Detectada en 2024-05, sin falsas alarmas previas, aunque ese mes quedó dentro del intervalo de predicción |
+| Ahorro con incertidumbre (68 %, ASHRAE G14) | 173 ± 29 MWh; el verdadero (161 MWh) cae dentro |
+| Meta de 5 % desde 2023-07 | 89 % de avance: la fuga impidió cumplirla |
 | Costo estimado de la fuga | 30 MWh ≈ 3,0 millones CLP (verdadero: 42 MWh) |
 
 ![Desviaciones y costo de la fuga](docs/app_desviaciones.png)
+
+![Informe de una página](docs/informe_ejemplo.png)
 
 Detalle, supuestos y limitaciones en [MODELO.md](MODELO.md).
 
@@ -61,7 +68,7 @@ Detalle, supuestos y limitaciones en [MODELO.md](MODELO.md).
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 streamlit run app.py
-pytest -q          # 13 tests
+pytest -q          # 19 tests
 python scripts/generar_datos_sinteticos.py   # regenera los datos de demostración
 ```
 

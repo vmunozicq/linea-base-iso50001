@@ -11,7 +11,15 @@ import plotly.graph_objects as go
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).parent / "src"))
-from lb50001 import analizar, seleccionar_modelo, validar_modelo  # noqa: E402
+from lb50001 import (  # noqa: E402
+    analizar,
+    avance_meta,
+    costo_perdidas,
+    generar_informe,
+    incertidumbre_ahorro,
+    seleccionar_modelo,
+    validar_modelo,
+)
 
 DATOS_DEMO = Path(__file__).parent / "data" / "planta_sintetica.csv"
 PLANTILLA = Path(__file__).parent / "data" / "plantilla_entrada.csv"
@@ -60,6 +68,15 @@ with st.sidebar:
                              help="Por defecto: Precio Medio de Mercado SEN, CNE (nov-2026). Solo energía; "
                              "una tarifa industrial real es mayor, así que el valor resultante es conservador.")
 
+    st.header("5. Meta e incertidumbre")
+    meta_pct = st.number_input("Meta de ahorro (% del consumo esperado)", 0.0, 50.0, 5.0, 0.5,
+                               help="Como las metas que exige un sistema de gestión de energía (Ley 21.305).")
+    meses_rep = [m for m in meses if m > fin]
+    meta_desde = st.selectbox("Meta vigente desde", meses_rep or meses,
+                              index=meses_rep.index("2023-07") if "2023-07" in meses_rep else 0)
+    confianza = st.select_slider("Confianza del ahorro", options=[0.68, 0.80, 0.90, 0.95], value=0.90,
+                                 format_func=lambda c: f"{c:.0%}")
+
 if not candidatas:
     st.warning("Elige al menos una variable relevante.")
     st.stop()
@@ -85,6 +102,18 @@ res, out = analizar(df, y, variables, ini, fin,
                     col_produccion=None if col_prod == "(ninguna)" else col_prod,
                     k=k, h=h, recentrar=recentrar)
 rep = out[out["periodo"] == "reporte"]
+val = validar_modelo(res)
+perdidas = costo_perdidas(out, precio)
+incert = incertidumbre_ahorro(res, rep, confianza) if len(rep) else None
+meta = avance_meta(out, y, meta_pct / 100, meta_desde) if len(rep) and meta_pct > 0 else None
+
+if incert is not None:
+    informe = generar_informe(res, out, val, incert, meta, meta_pct / 100, perdidas, precio,
+                              titulo="Planta de demostración (datos sintéticos)" if not archivo
+                              else f"Datos de {archivo.name}", sinteticos=not archivo)
+    st.download_button("📄 Descargar informe de una página", informe.encode("utf-8"),
+                       "informe_desempeno_energetico.html", "text/html", type="primary",
+                       help="HTML autocontenido; ábrelo y usa Imprimir → Guardar como PDF.")
 
 with tab1:
     st.markdown(f"**Ecuación:** `{res.ecuacion()}`")
@@ -93,7 +122,6 @@ with tab1:
     c2.metric("R² ajustado", f"{res.r2_ajustado:.3f}")
     c3.metric("CV(RMSE)", f"{res.cv_rmse:.1%}")
     c4.metric("n meses base", res.n)
-    val = validar_modelo(res)
     st.dataframe(val, use_container_width=True, hide_index=True)
     if not val["cumple"].all():
         st.error("El modelo no cumple todos los criterios: revisa variables o periodo base.")
@@ -121,17 +149,38 @@ with tab1:
 
 with tab2:
     st.subheader("Indicadores de desempeño energético (periodo de reporte)")
-    if len(rep):
-        ahorro = rep["ahorro"].sum()
+    if incert is not None:
+        ahorro = incert["ahorro"]
         c1, c2, c3, c4 = st.columns(4)
-        c1.metric("Ahorro acumulado", f"{ahorro:,.0f}", help="Σ(esperado − real)")
-        c2.metric("Ahorro valorizado (CLP)", f"$ {ahorro * precio:,.0f}".replace(",", "."))
-        c3.metric("Ahorro relativo", f"{ahorro / rep['esperado'].sum():.1%}")
-        c4.metric("EnPI normalizado medio", f"{rep['enpi_indice'].mean():.3f}", help="real / esperado")
+        c1.metric("Ahorro acumulado (kWh)", f"{ahorro:,.0f}", help="Σ(esperado − real)")
+        c2.metric(f"Incertidumbre ({incert['confianza']:.0%})", f"± {incert['u_ashrae']:,.0f}",
+                  help="ASHRAE Guideline 14 para datos mensuales. Propagación exacta de la regresión: "
+                  f"± {incert['u_regresion']:,.0f} kWh.")
+        c3.metric("Ahorro valorizado (CLP)", f"$ {ahorro * precio:,.0f}".replace(",", "."))
+        c4.metric("Ahorro relativo", f"{incert['fraccion']:.1%}")
+        if incert["relativa_ashrae"] >= 0.5 and incert["confianza"] <= 0.68:
+            st.warning("La incertidumbre supera el 50 % del ahorro: ASHRAE G14 no lo consideraría demostrado.")
+
+    if meta is not None and len(meta):
+        st.subheader(f"Meta de ahorro: {meta_pct:.1f} % desde {meta_desde}")
+        avance = meta["avance"].iloc[-1]
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Avance de la meta", f"{avance:.0%}", help="Ahorro acumulado / ahorro comprometido")
+        c2.metric("Meses que cumplen", f"{int(meta['cumple_mes'].sum())} de {len(meta)}")
+        c3.metric("Estado", "Cumple" if avance >= 1 else "No cumple")
+        fig = go.Figure()
+        fig.add_scatter(x=meta["mes"], y=meta["ahorro_acum"], name="Ahorro acumulado", mode="lines+markers")
+        fig.add_scatter(x=meta["mes"], y=meta["meta_acum"], name="Meta acumulada", line={"dash": "dash"})
+        fig.update_layout(yaxis_title="kWh", height=320, margin={"t": 30})
+        st.plotly_chart(fig, use_container_width=True)
+
     fig = go.Figure()
     fig.add_scatter(x=out["mes"], y=out["enpi_indice"], name="Real / esperado", mode="lines+markers")
     fig.add_hline(y=1, line_dash="dot")
-    fig.update_layout(yaxis_title="EnPI normalizado", height=350, margin=dict(t=30))
+    if meta is not None and len(meta):
+        fig.add_hline(y=1 - meta_pct / 100, line_dash="dash", line_color="green",
+                      annotation_text=f"meta {1 - meta_pct / 100:.3f}")
+    fig.update_layout(yaxis_title="EnPI normalizado", height=350, margin={"t": 30})
     st.plotly_chart(fig, use_container_width=True)
     if "enpi_kwh_t" in out:
         st.markdown("**EnPI de cociente simple (kWh por unidad)**. No corrige por clima ni por carga base, "
@@ -170,23 +219,10 @@ with tab4:
                                         "diferencia_clp": "{:+,.0f}"}),
                  use_container_width=True, hide_index=True)
 
-    # Pérdida mientras dura un aumento sostenido: desde la alarma C+ hasta la siguiente alarma de mejora,
-    # medida contra el nivel medio de la diferencia en los 6 meses previos a la alarma (supuesto E-02).
-    alarmas = list(rep.index[rep["alarma_aumento"]])
-    if alarmas:
+    if len(perdidas):
         st.subheader("Costo de las pérdidas detectadas")
-        filas = []
-        for i in alarmas:
-            nivel = rep.loc[:i, "diferencia"].iloc[:-1].tail(6).mean()
-            tramo = rep.loc[i:]
-            fin_idx = tramo.index[tramo["alarma_mejora"]]
-            tramo = tramo.loc[: fin_idx[0]] if len(fin_idx) else tramo
-            exceso = (tramo["diferencia"] - nivel).clip(lower=0)
-            filas.append({"detectada": rep.loc[i, "mes"], "hasta": tramo["mes"].iloc[-1],
-                          "nivel_previo_kwh": nivel, "exceso_kwh": exceso.sum(),
-                          "costo_clp": exceso.sum() * precio})
-        st.dataframe(pd.DataFrame(filas).style.format({"nivel_previo_kwh": "{:+,.0f}", "exceso_kwh": "{:,.0f}",
-                                                       "costo_clp": "$ {:,.0f}"}),
+        st.dataframe(perdidas.style.format({"nivel_previo_kwh": "{:+,.0f}", "exceso_kwh": "{:,.0f}",
+                                            "costo_clp": "$ {:,.0f}"}),
                      use_container_width=True, hide_index=True)
         st.caption("Exceso = consumo sobre el nivel medio de los 6 meses previos a la alarma, desde la "
                    "alarma hasta la siguiente alarma de mejora. Es una estimación: el ruido mensual la afecta.")
@@ -199,7 +235,10 @@ with tab5:
     with pd.ExcelWriter(buf, engine="openpyxl") as xw:
         out.to_excel(xw, sheet_name="resultados", index=False)
         seleccion.to_excel(xw, sheet_name="seleccion_modelo", index=False)
-        validar_modelo(res).to_excel(xw, sheet_name="validacion", index=False)
+        val.to_excel(xw, sheet_name="validacion", index=False)
+        perdidas.to_excel(xw, sheet_name="perdidas", index=False)
+        if meta is not None:
+            meta.to_excel(xw, sheet_name="meta", index=False)
         pd.DataFrame({"coeficiente": res.coeficientes, "p": res.p_valores}).to_excel(xw, sheet_name="coeficientes")
     st.download_button("Descargar Excel", buf.getvalue(), "linea_base_iso50001.xlsx",
                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")

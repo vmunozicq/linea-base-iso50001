@@ -101,6 +101,31 @@ CV(RMSE) = √(Σe²/(n−p−1)) / Ē  NMBE = Σe / ((n−p−1)·Ē)
   En la demo da 30,2 MWh (≈ 3,0 millones CLP) frente a 42 MWh verdaderos: el ruido de junio de 2024
   (−10 MWh) oculta parte de la fuga. Es una estimación, no una medición.
 
+### 3.6 Incertidumbre del ahorro
+
+- **I-01 [VERIFICAR]** ASHRAE Guideline 14-2014, incertidumbre fraccional del ahorro para datos mensuales
+  (Reddy y Claridge): ΔE = t · 1,26 · CV(RMSE) · √[(1 + 2/n) / m] · E_base,m, con n meses base,
+  m meses de reporte, E_base,m el consumo esperado total del reporte y t de Student con n − p − 1 g.l.
+  No pude leer el texto original de la guía: la forma de la raíz está confirmada por la derivación
+  (varianza de la suma de m predicciones) y por fuentes secundarias. Verificarla contra ASHRAE G14
+  antes de citarla en una entrevista. El factor 1,26 es la corrección empírica para datos mensuales.
+- **I-02** Propagación exacta de la regresión: Var(ahorro) = (Σx)ᵀ·Cov(b)·(Σx) + m·σ². Supone errores
+  independientes; con autocorrelación la incertidumbre real sería mayor.
+- Criterio ASHRAE G14: la incertidumbre debe ser menor al 50 % del ahorro a 68 % de confianza.
+  En la demo: 173,2 ± 29,0 MWh a 68 % (17 %), ± 49,0 MWh a 90 %. El ahorro verdadero (160,7 MWh) cae dentro.
+
+### 3.7 Metas de ahorro
+
+- **M-12** Meta = fracción del consumo esperado (por defecto 5 % desde 2023-07). Avance = ahorro acumulado /
+  (meta × consumo esperado acumulado) desde el mes de inicio. Un mes "cumple" si EnPI ≤ 1 − meta.
+  En la demo la meta llega a 89 %: **la fuga hizo que no se cumpliera** (la curva de ahorro se aplana
+  entre mayo y julio de 2024 y no recupera la distancia).
+
+### 3.8 Informe descargable
+
+HTML autocontenido de una página (sin dependencias externas; gráfico en SVG), pensado para imprimir a PDF:
+ahorro con incertidumbre, valorización, estado de la meta, pérdidas detectadas, ecuación y validación.
+
 ## 4. Validación (contra la "verdad" del generador)
 
 Como los datos son sintéticos, sabemos qué debía encontrar el modelo. Todo esto está en `tests/`.
@@ -131,7 +156,8 @@ Como los datos son sintéticos, sabemos qué debía encontrar el modelo. Todo es
 - **H-5** La fuga no aparece como mes anómalo: en mayo de 2024 el consumo real quedó *dentro* del
   intervalo de predicción, porque el ahorro de los variadores la compensaba. Solo el CUSUM recentrado
   la detecta. Valorizada a precio de energía mayorista, costó al menos ≈ 3,0 millones CLP.
-- **H-4** Falta la incertidumbre del ahorro (ASHRAE G14, ec. 4-6 / IPMVP). Trabajo futuro.
+- **H-4** Incertidumbre del ahorro: resuelto en §3.6. El ahorro estimado (173 MWh) se aleja 8 % del
+  verdadero (161 MWh), dentro de la incertidumbre a 68 % (± 29 MWh).
 
 ## 5. Contexto en Chile: Ley 21.305
 
@@ -154,3 +180,5 @@ El método es el mismo que usaría un CCGE; la escala no.
 - [x] M-09 a M-11: k = 0,5, h = 4 y recentrado (se mantienen).
 - [ ] H-1 a H-5: redacción de los hallazgos en tus palabras.
 - [ ] E-01, E-02: precio de referencia y método de costo de la fuga.
+- [ ] I-01: verificar la fórmula de incertidumbre contra el texto de ASHRAE G14.
+- [ ] M-12: meta por defecto (5 % desde 2023-07).

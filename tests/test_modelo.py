@@ -142,3 +142,73 @@ def test_plantilla_tiene_columnas_de_la_demo(datos):
     plantilla = pd.read_csv(RAIZ / "data" / "plantilla_entrada.csv")
     assert set(plantilla.columns) <= set(datos.columns)
     assert {"mes", "consumo_kwh"} <= set(plantilla.columns)
+
+
+# ---------- Complementos: incertidumbre, metas, costo de pérdidas, informe ----------
+from lb50001 import avance_meta, costo_perdidas, generar_informe, incertidumbre_ahorro  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def analisis(datos):
+    return analizar(datos, "consumo_kwh", VARS, "2021-01", "2022-12")
+
+
+def _ahorro_verdadero(rep):
+    sin_eventos = _esperado_verdadero(rep)
+    mejora = np.where(rep.mes >= gen.MEJORA_DESDE, gen.MEJORA_FRACCION * sin_eventos, 0)
+    fuga = np.where(rep.mes.isin(gen.FUGA_MESES), gen.FUGA_KWH, 0)
+    return float((mejora - fuga).sum())
+
+
+def test_incertidumbre_formula_ashrae(analisis):
+    res, out = analisis
+    rep = out[out.periodo == "reporte"]
+    u = incertidumbre_ahorro(res, rep, 0.90)
+    esperado = u["t"] * 1.26 * res.cv_rmse * np.sqrt((1 + 2 / res.n) / len(rep)) * rep.esperado.sum()
+    assert u["u_ashrae"] == pytest.approx(esperado)
+    assert u["ahorro"] == pytest.approx(rep.ahorro.sum())
+    assert u["u_regresion"] > 0
+
+
+def test_ahorro_verdadero_dentro_del_intervalo_90(analisis):
+    res, out = analisis
+    rep = out[out.periodo == "reporte"]
+    u = incertidumbre_ahorro(res, rep, 0.90)
+    assert abs(u["ahorro"] - _ahorro_verdadero(rep)) <= u["u_ashrae"]
+    assert u["relativa_ashrae"] < 0.5   # cumple el criterio de ASHRAE G14
+
+
+def test_incertidumbre_crece_con_la_confianza(analisis):
+    res, out = analisis
+    rep = out[out.periodo == "reporte"]
+    assert incertidumbre_ahorro(res, rep, 0.95)["u_ashrae"] > incertidumbre_ahorro(res, rep, 0.68)["u_ashrae"]
+
+
+def test_avance_meta(analisis):
+    _, out = analisis
+    m = avance_meta(out, "consumo_kwh", 0.05, "2023-07")
+    assert m.mes.iloc[0] == "2023-07"
+    assert m.meta_acum.iloc[-1] == pytest.approx(0.05 * m.esperado.sum())
+    assert m.avance.iloc[-1] == pytest.approx(m.ahorro.sum() / (0.05 * m.esperado.sum()))
+    # con meta 0 % cualquier ahorro positivo la supera; con meta 50 % no se cumple
+    assert avance_meta(out, "consumo_kwh", 0.50, "2023-07").avance.iloc[-1] < 1
+
+
+def test_costo_perdidas_detecta_la_fuga(analisis):
+    _, out = analisis
+    p = costo_perdidas(out, precio=100.0)
+    assert list(p.detectada) == ["2024-05"]
+    exceso = p.exceso_kwh.iloc[0]
+    assert 0.5 * 3 * gen.FUGA_KWH <= exceso <= 1.5 * 3 * gen.FUGA_KWH
+    assert p.costo_clp.iloc[0] == pytest.approx(exceso * 100.0)
+
+
+def test_informe_html(analisis):
+    res, out = analisis
+    rep = out[out.periodo == "reporte"]
+    html = generar_informe(res, out, validar_modelo(res), incertidumbre_ahorro(res, rep),
+                           avance_meta(out, "consumo_kwh", 0.05, "2023-07"), 0.05,
+                           costo_perdidas(out, 99.52), 99.52)
+    assert html.startswith("<!doctype html>")
+    for texto in ["Informe de desempeño energético", "sintéticos", "2024-05", "Meta 5%", "ASHRAE G14"]:
+        assert texto in html

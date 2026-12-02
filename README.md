@@ -51,6 +51,8 @@ Como los datos son sintéticos, se sabe qué debía encontrar el modelo:
 | Fuga de aire comprimido (2024-05 a 07) | Detectada en 2024-05, sin falsas alarmas previas, aunque ese mes quedó dentro del intervalo de predicción |
 | Costo estimado de la fuga | 30 MWh ≈ 2,9 millones CLP (verdadero: 42 MWh) |
 
+![Desviaciones y costo de la fuga](docs/app_desviaciones.png)
+
 Detalle, supuestos y limitaciones en [MODELO.md](MODELO.md).
 
 ## Uso
